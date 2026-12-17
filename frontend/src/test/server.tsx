@@ -81,7 +81,8 @@ export const PROJECTS: ProjectList = {
 /**
  * Shows a page with a pretend API.
  *
- * `answers` has what each path returns, where a function gets the body. Returns the changes that were sent.
+ * `answers` has what each path returns, where a function gets the body. Returns the changes that were sent, where
+ * a file is `{file, type}`.
  */
 export function show(
   page: ReactNode,
@@ -101,7 +102,16 @@ export function show(
   const all: Record<string, unknown> = { projects: PROJECTS, ...answers };
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
     const name = url.replace("/api/", "");
-    const body = options.body ? JSON.parse(options.body as string) : null;
+    // A file is recorded as it is, with its type
+    const body =
+      typeof options.body === "string"
+        ? JSON.parse(options.body)
+        : options.body
+          ? {
+              file: options.body,
+              type: (options.headers as Record<string, string>)["Content-Type"],
+            }
+          : null;
     if (body) sent.push([name, body]);
     const result = all[name] ?? all[name.split("?")[0]!];
     if (result === undefined) return answer({ error: `No ${name}` }, 404);

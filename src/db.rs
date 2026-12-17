@@ -60,6 +60,11 @@ impl Write<'_> {
     }
 }
 
+/// The version of the newest database this app can open.
+pub const fn latest_version() -> usize {
+    MIGRATIONS.len()
+}
+
 /// Opens the database, and creates or updates its tables.
 pub fn stage() -> AdHoc {
     AdHoc::on_ignite("Database", |rocket| async {

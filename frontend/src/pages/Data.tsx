@@ -4,7 +4,7 @@ import { type ChangeEvent, useState } from "react";
 import ConfirmButton from "@/components/ConfirmButton";
 import Loading from "@/components/Loading";
 import Section from "@/components/Section";
-import { post } from "@/lib/api";
+import { post, upload, withQuery } from "@/lib/api";
 import { useNotify } from "@/lib/notify";
 import { backupTime, formatSize } from "@/lib/text";
 import type { Backup, ImportResult } from "@/lib/types";
@@ -81,21 +81,45 @@ function Backups() {
   const { is_owner } = useUser();
   const { data, error } = useData<Backup[]>("backups");
   if (!data) return <Loading error={error} />;
+
+  function add(e: ChangeEvent<HTMLInputElement>) {
+    const picked = e.target.files?.[0];
+    e.target.value = "";
+    if (picked) {
+      attempt(
+        () => upload("backups/upload", picked),
+        "Added the backup at the top of the list. Go back to it to use it."
+      );
+    }
+  }
+
   return (
     <Section
       title="Backups"
       count={data.length}
-      hint="The server makes one every day. It keeps all of them for 30 days, and then one for each month."
+      hint="The server makes one every day. It keeps all of them for 30 days, and then one for each month. To move everything to another server, download a backup here and add it there."
       actions={
         is_owner && (
-          <Button
-            size="small"
-            onClick={() =>
-              attempt(() => post("backups/create"), "Made a backup")
-            }
-          >
-            Make one now
-          </Button>
+          <>
+            <Button size="small" component="label">
+              Add from a file
+              <input
+                type="file"
+                accept=".sqlite"
+                aria-label="Backup to add"
+                onChange={add}
+                hidden
+              />
+            </Button>
+            <Button
+              size="small"
+              onClick={() =>
+                attempt(() => post("backups/create"), "Made a backup")
+              }
+            >
+              Make one now
+            </Button>
+          </>
         )
       }
     >
@@ -115,6 +139,16 @@ function Backups() {
               {formatSize(size)}
             </Box>
           </Typography>
+          {is_owner && (
+            <Button
+              component="a"
+              href={`/api/${withQuery("backups/download", { name })}`}
+              download
+              aria-label={`Download the backup from ${backupTime(name)}`}
+            >
+              Download
+            </Button>
+          )}
           {is_owner && (
             <ConfirmButton
               label="Go back to this"

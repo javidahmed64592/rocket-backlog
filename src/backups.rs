@@ -1,20 +1,23 @@
 //! Copies of the database: one a day, made by itself, and going back to one of them.
 
 use rocket::State;
+use rocket::data::{Data, ToByteUnit};
 use rocket::fairing::AdHoc;
+use rocket::http::{ContentType, Header, Status};
 use rocket::serde::json::Json;
 use rocket::tokio::{self, fs};
 use serde::{Deserialize, Serialize};
 use sqlx::Connection;
 use sqlx::sqlite::{SqliteConnectOptions, SqliteConnection};
 use std::collections::HashSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use crate::Settings;
-use crate::body::Body;
+use crate::body::{Body, MAX_MEBIBYTES};
 use crate::clock::{days_ago, now, today};
-use crate::db::{Store, migrate};
+use crate::db::{Store, latest_version, migrate};
 use crate::error::{ApiError, ApiResult};
 use crate::user::User;
 
@@ -81,14 +84,25 @@ async fn find_backups(folder: &Path) -> std::io::Result<Vec<Backup>> {
     Ok(backups)
 }
 
+/// Returns a name for a new backup, which says when it was made.
+///
+/// Waits for the next second if there is a backup from this second already, as that could be an
+/// uploaded one with other content.
+async fn free_name(folder: &Path) -> std::io::Result<(String, PathBuf)> {
+    loop {
+        let name = format!("backlog-{}.sqlite", now().replace(':', ""));
+        let path = folder.join(&name);
+        if !fs::try_exists(&path).await? {
+            return Ok((name, path));
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+}
+
 /// Copies the database into the backup folder. Others can keep using it in the meantime.
 async fn make_backup(store: &Store, folder: &Path) -> ApiResult<String> {
     fs::create_dir_all(folder).await?;
-    let name = format!("backlog-{}.sqlite", now().replace(':', ""));
-    let path = folder.join(&name);
-    if fs::try_exists(&path).await? {
-        return Ok(name); // Two in the same second are the same
-    }
+    let (name, path) = free_name(folder).await?;
     // A name that isn't a backup's until it's complete, in case the power goes
     let temporary = folder.join("unfinished.tmp");
     if fs::try_exists(&temporary).await? {
@@ -199,12 +213,7 @@ pub async fn restore(
     user.require_owner("go back to a backup")?;
     let name = body.0.name;
     let folder = &settings.backup_folder;
-    // Only names from the list, so that the request can't point to another file
-    if !find_backups(folder).await?.iter().any(|b| b.name == name) {
-        return Err(ApiError::not_found(format!(
-            "There is no backup called '{name}'"
-        )));
-    }
+    check_listed(folder, &name).await?;
     let _paused = store.pause_writes().await;
     make_backup(store, folder).await?;
 
@@ -216,6 +225,144 @@ pub async fn restore(
     result?;
     info!("{} went back to the backup {name}", user.name);
     Ok(Json(find_backups(folder).await?))
+}
+
+/// Refuses names that aren't in the list, so that a request can't point to another file.
+async fn check_listed(folder: &Path, name: &str) -> ApiResult<()> {
+    if find_backups(folder).await?.iter().any(|b| b.name == name) {
+        Ok(())
+    } else {
+        Err(ApiError::not_found(format!(
+            "There is no backup called '{name}'"
+        )))
+    }
+}
+
+/// A backup that the browser saves.
+#[derive(Responder)]
+pub struct BackupFile {
+    file: fs::File,
+    content_type: ContentType,
+    disposition: Header<'static>,
+}
+
+/// Returns a backup as a file, such as to move everything to another server.
+#[get("/backups/download?<name>")]
+pub async fn download(user: User, name: &str, settings: &State<Settings>) -> ApiResult<BackupFile> {
+    user.require_owner("download backups")?;
+    let folder = &settings.backup_folder;
+    check_listed(folder, name).await?;
+    Ok(BackupFile {
+        file: fs::File::open(folder.join(name)).await?,
+        content_type: ContentType::new("application", "vnd.sqlite3"),
+        disposition: Header::new(
+            "Content-Disposition",
+            format!("attachment; filename=\"{name}\""),
+        ),
+    })
+}
+
+/// Adds a backup from a file, such as one downloaded from another server. Going back to it is a
+/// separate step, so that it can be looked at first.
+///
+/// The file must be sent as `application/octet-stream`. Like JSON, other websites can't send that.
+#[post("/backups/upload", data = "<data>")]
+pub async fn upload(
+    user: User,
+    content_type: Option<&ContentType>,
+    store: &State<Store>,
+    settings: &State<Settings>,
+    data: Data<'_>,
+) -> ApiResult<Json<Vec<Backup>>> {
+    user.require_owner("add backups")?;
+    if content_type != Some(&ContentType::Binary) {
+        return Err(ApiError::new(
+            Status::UnsupportedMediaType,
+            "Send the backup as application/octet-stream",
+        ));
+    }
+    let folder = &settings.backup_folder;
+    fs::create_dir_all(folder).await?;
+
+    // Its own name, in case two arrive at once
+    static UPLOADS: AtomicU64 = AtomicU64::new(0);
+    let number = UPLOADS.fetch_add(1, Ordering::Relaxed);
+    let temporary = folder.join(format!("uploading-{number}.tmp"));
+    let checked = receive(data, &temporary).await;
+    if checked.is_err() {
+        fs::remove_file(&temporary).await.ok();
+    }
+    checked?;
+
+    // Not while a backup is made, which could take the same name
+    let _paused = store.pause_writes().await;
+    let (name, path) = free_name(folder).await?;
+    fs::rename(&temporary, &path).await?;
+    info!("{} added the backup {name}", user.name);
+    Ok(Json(find_backups(folder).await?))
+}
+
+/// Saves an uploaded file, and checks that it's a backup that this app can go back to.
+async fn receive(data: Data<'_>, path: &Path) -> ApiResult<()> {
+    let written = data.open(MAX_MEBIBYTES.mebibytes()).into_file(path).await?;
+    if !written.is_complete() {
+        return Err(ApiError::new(
+            Status::PayloadTooLarge,
+            format!("The file is larger than {MAX_MEBIBYTES} MiB"),
+        ));
+    }
+    check_backup(path).await.map_err(|reason| {
+        ApiError::invalid(format!("This isn't a backup of Rocket Backlog: {reason}"))
+    })
+}
+
+/// The reason for a file that SQLite can't read. Its own message is for programmers.
+fn not_a_database(_: sqlx::Error) -> String {
+    "it isn't an SQLite database".into()
+}
+
+/// Says what is wrong with a file that should be a backup, if anything.
+async fn check_backup(path: &Path) -> Result<(), String> {
+    let options = SqliteConnectOptions::new()
+        .filename(path)
+        .create_if_missing(false);
+    let mut db = SqliteConnection::connect_with(&options)
+        .await
+        .map_err(not_a_database)?;
+    let result = async {
+        let check: String = sqlx::query_scalar("PRAGMA quick_check")
+            .fetch_one(&mut db)
+            .await
+            .map_err(not_a_database)?;
+        if check != "ok" {
+            return Err(format!("the database is damaged ({check})"));
+        }
+        let version: i64 = sqlx::query_scalar("PRAGMA user_version")
+            .fetch_one(&mut db)
+            .await
+            .map_err(not_a_database)?;
+        if version < 1 {
+            return Err("it has none of the tables".into());
+        }
+        if usize::try_from(version).unwrap_or(usize::MAX) > latest_version() {
+            return Err("it was made by a newer version of this app".into());
+        }
+        let tables: Vec<String> =
+            sqlx::query_scalar("SELECT name FROM sqlite_master WHERE type = 'table'")
+                .fetch_all(&mut db)
+                .await
+                .map_err(not_a_database)?;
+        match TABLES
+            .iter()
+            .find(|table| !tables.iter().any(|t| t == *table))
+        {
+            Some(missing) => Err(format!("it has no table called {missing}")),
+            None => Ok(()),
+        }
+    }
+    .await;
+    db.close().await.ok();
+    result
 }
 
 /// Copies every table from another database into this one.

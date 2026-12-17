@@ -130,6 +130,8 @@ fn api_routes() -> Vec<Route> {
         backups::list,
         backups::create,
         backups::restore,
+        backups::download,
+        backups::upload,
     ]
 }
 
