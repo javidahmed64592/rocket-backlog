@@ -1,0 +1,37 @@
+name: Docker
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Create configuration and an empty user database
+        run: |
+          sed "s|^ROCKET_SECRET_KEY=.*|ROCKET_SECRET_KEY=$(openssl rand -base64 32)|" .env.example > .env
+          mkdir db
+          touch db/users.sqlite
+
+      - name: Build and start
+        run: docker compose up --build --detach --wait --wait-timeout 60
+
+      - name: Check server
+        run: |
+          curl --fail --silent --show-error http://localhost:8000/api/health
+          curl --fail --silent --show-error http://localhost:8000/ | grep '<div id="root">'
+
+      - name: Show logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down

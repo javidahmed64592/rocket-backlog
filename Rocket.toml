@@ -1,0 +1,5 @@
+[global.databases.users_db]
+url = "file:db/users.sqlite?mode=ro"
+
+[global.databases.app_db]
+url = "db/app.sqlite"

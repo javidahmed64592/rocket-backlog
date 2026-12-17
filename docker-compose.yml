@@ -1,0 +1,16 @@
+services:
+  rust-base-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rust-base-server
+    ports:
+      - "${ROCKET_PORT}:${ROCKET_PORT}"
+    environment:
+      ROCKET_ADDRESS: ${ROCKET_ADDRESS}
+      ROCKET_PORT: ${ROCKET_PORT}
+      ROCKET_SECRET_KEY: ${ROCKET_SECRET_KEY}
+      ROCKET_DATABASES: ${ROCKET_DATABASES}
+    volumes:
+      - ./db:/app/db
+    restart: unless-stopped

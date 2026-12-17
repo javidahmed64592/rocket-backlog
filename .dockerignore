@@ -1,0 +1,11 @@
+.env*
+.git
+.github
+db
+docs/*
+!docs/maintenance_guide.md
+frontend/node_modules
+static
+target
+tests
+wix
