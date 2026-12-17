@@ -1,10 +1,12 @@
 .env*
 .git
 .github
+backups
 db
 docs/*
 !docs/maintenance_guide.md
 frontend/node_modules
+mcp-tools
 static
 target
 tests

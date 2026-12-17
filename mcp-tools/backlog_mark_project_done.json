@@ -1,0 +1,28 @@
+{
+  "name": "backlog_mark_project_done",
+  "description": "For an issue that several projects need: say which of them have the change already.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/issues/project-done",
+  "params": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "The issue's number, such as 12 for #12",
+      "required": true
+    },
+    {
+      "name": "project",
+      "type": "string",
+      "description": "The project's name",
+      "required": true
+    },
+    {
+      "name": "done",
+      "type": "boolean",
+      "description": "Whether the project has the change",
+      "required": true
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

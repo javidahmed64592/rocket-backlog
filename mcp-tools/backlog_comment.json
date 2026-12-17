@@ -1,0 +1,22 @@
+{
+  "name": "backlog_comment",
+  "description": "Add a comment to an issue, such as what you found out or where you stopped, so that another session can continue.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/issues/comment",
+  "params": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "The issue's number, such as 12 for #12",
+      "required": true
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "description": "The comment",
+      "required": true
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

@@ -24,6 +24,11 @@ target
 .env*
 !.env.example
 
+# Data, which must never be in this public repository
+/backups
+/db
+*.yaml
+
 # SQLite database files
 *.sqlite
 *.sqlite-*

@@ -1,0 +1,9 @@
+{
+  "name": "backlog_list_projects",
+  "description": "List every project and group in the backlog, with versions, what is next, and how many issues are open or finished but not released.",
+  "method": "GET",
+  "url": "http://rocket-backlog:8000/api/projects",
+  "params": [],
+  "read_only": true,
+  "enabled": true
+}

@@ -1,0 +1,58 @@
+{
+  "name": "backlog_update_project",
+  "description": "Change a project, such as what comes next for it. Only send what changes.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/projects/update",
+  "params": [
+    {
+      "name": "project",
+      "type": "string",
+      "description": "The project's current name",
+      "required": true
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "A new name",
+      "required": false
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "description": "The name of its group, which must exist",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "What the project is",
+      "required": false
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "description": "The current version",
+      "required": false
+    },
+    {
+      "name": "published",
+      "type": "boolean",
+      "description": "Whether that version is published",
+      "required": false
+    },
+    {
+      "name": "next",
+      "type": "string",
+      "description": "What comes next, in a few words",
+      "required": false
+    },
+    {
+      "name": "archived",
+      "type": "boolean",
+      "description": "Whether the project is out of use, which hides its issues",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

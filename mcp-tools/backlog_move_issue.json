@@ -1,0 +1,28 @@
+{
+  "name": "backlog_move_issue",
+  "description": "Change the order that things should be done in. Send either before or after. With neither, the issue goes to the top.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/issues/move",
+  "params": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "The issue's number, such as 12 for #12",
+      "required": true
+    },
+    {
+      "name": "before",
+      "type": "integer",
+      "description": "The number of the issue to put it in front of",
+      "required": false
+    },
+    {
+      "name": "after",
+      "type": "integer",
+      "description": "The number of the issue to put it behind",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

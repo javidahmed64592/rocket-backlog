@@ -1,0 +1,28 @@
+{
+  "name": "backlog_link",
+  "description": "Add a link to an issue, such as to a pull request, a player's report or a design document.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/issues/link",
+  "params": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "The issue's number, such as 12 for #12",
+      "required": true
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "description": "The address, starting with https://",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "description": "What it is, if the address does not say enough",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

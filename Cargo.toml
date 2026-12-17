@@ -1,31 +1,28 @@
 [package]
-name = "rust-base-server"
+name = "rocket-backlog"
 version = "0.1.0"
-description = "A Rocket server in Rust."
+description = "A backlog for all of your projects, shared with AI assistants."
 edition = "2024"
-repository = "https://github.com/javidahmed64592/rust-base-server"
+repository = "https://github.com/javidahmed64592/rocket-backlog"
 license = "MIT"
 authors = ["Javid Ahmed <javidahmed@icloud.com>"]
-default-run = "rust-base-server"
+default-run = "rocket-backlog"
 
 [package.metadata.wix]
-upgrade-guid = "5C25D2FE-94E1-4BD1-9DD5-4BA37A737700"
-path-guid = "330E736F-2F5D-402C-9731-C6147B1CAE0A"
+upgrade-guid = "DBC3FB0B-077D-4D0E-8675-C46EDC741569"
+path-guid = "EF9649CD-40BA-4D3D-825C-7C4DE1D526CD"
 license = false
 eula = false
 
-[[bin]]
-name = "create-user"
-path = "src/bin/create_user.rs"
-
 [dependencies]
-argon2 = "0.5.3"
 dotenvy = "0.15.7"
-rocket = { version = "0.5.4", features = ["json", "secrets"] }
+rocket = { version = "0.5.4", features = ["json"] }
 rocket_db_pools = { version = "0.3.0", features = ["sqlx_sqlite"] }
-rpassword = "7.5.4"
+serde-saphyr = "3.1.0"
 serde = { version = "1.0.228", features = ["derive"] }
-tokio = { version = "1.52.3", features = ["rt-multi-thread", "macros"] }
+serde_json = "1"
+# The same version as in rocket_db_pools. Only needed for deriving FromRow
+sqlx = { version = "0.9.1", default-features = false, features = ["derive"] }
 
 [dev-dependencies]
 tempfile = "3"

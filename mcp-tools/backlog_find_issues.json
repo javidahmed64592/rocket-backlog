@@ -1,0 +1,64 @@
+{
+  "name": "backlog_find_issues",
+  "description": "Find issues in the backlog, in the order that they should be done in. Search before you add an issue, as it may exist already. Returns no descriptions; use backlog_get_issue for those.",
+  "method": "GET",
+  "url": "http://rocket-backlog:8000/api/issues",
+  "params": [
+    {
+      "name": "q",
+      "type": "string",
+      "description": "Words that must all be somewhere in the issue: title, description, comments, decisions, labels or links",
+      "required": false
+    },
+    {
+      "name": "project",
+      "type": "string",
+      "description": "A project's name",
+      "required": false
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "description": "A group's name, for all of its projects",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "One or more of these, with commas: idea, ready to start, in progress, waiting for my review, waiting for me to test, done, released or dropped. \"Me\" is the owner",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "description": "One or more of these, with commas: idea, feature, bug, chore or investigation",
+      "required": false
+    },
+    {
+      "name": "priority",
+      "type": "string",
+      "description": "One or more of these, with commas: high, normal, low",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "description": "A label",
+      "required": false
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "true leaves out issues that are done, released or dropped. false returns only those",
+      "required": false
+    },
+    {
+      "name": "limit",
+      "type": "integer",
+      "description": "The most issues to return, 50 if not given",
+      "required": false
+    }
+  ],
+  "read_only": true,
+  "enabled": true
+}

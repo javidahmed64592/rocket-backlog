@@ -1,0 +1,22 @@
+{
+  "name": "backlog_publish_release",
+  "description": "Say that a release is published now.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/releases/publish",
+  "params": [
+    {
+      "name": "project",
+      "type": "string",
+      "description": "The project's name",
+      "required": true
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "description": "The version",
+      "required": true
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

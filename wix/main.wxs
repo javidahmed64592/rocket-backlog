@@ -60,8 +60,8 @@
 
     <Product
         Id='*'
-        Name='rust-base-server'
-        UpgradeCode='5C25D2FE-94E1-4BD1-9DD5-4BA37A737700'
+        Name='rocket-backlog'
+        UpgradeCode='DBC3FB0B-077D-4D0E-8675-C46EDC741569'
         Manufacturer='Javid Ahmed'
         Language='1033'
         Codepage='1252'
@@ -69,7 +69,7 @@
 
         <Package Id='*'
             Keywords='Installer'
-            Description='A Rocket server in Rust.'
+            Description='A backlog for all of your projects, shared with AI assistants.'
             Manufacturer='Javid Ahmed'
             InstallerVersion='450'
             Languages='1033'
@@ -83,11 +83,11 @@
             DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
 
         <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1'/>
-        <Property Id='DiskPrompt' Value='rust-base-server Installation'/>
+        <Property Id='DiskPrompt' Value='rocket-backlog Installation'/>
 
         <Directory Id='TARGETDIR' Name='SourceDir'>
             <Directory Id='$(var.PlatformProgramFilesFolder)' Name='PFiles'>
-                <Directory Id='APPLICATIONFOLDER' Name='rust-base-server'>
+                <Directory Id='APPLICATIONFOLDER' Name='rocket-backlog'>
                     
                     <!--
                       Enabling the license sidecar file in the installer is a four step process:
@@ -110,7 +110,7 @@
                     -->
 
                     <Directory Id='Bin' Name='bin'>
-                        <Component Id='Path' Guid='330E736F-2F5D-402C-9731-C6147B1CAE0A' KeyPath='yes'>
+                        <Component Id='Path' Guid='EF9649CD-40BA-4D3D-825C-7C4DE1D526CD' KeyPath='yes'>
                             <Environment
                                 Id='PATH'
                                 Name='PATH'
@@ -123,17 +123,9 @@
                         <Component Id='binary0' Guid='*'>
                             <File
                                 Id='exe0'
-                                Name='create-user.exe'
+                                Name='rocket-backlog.exe'
                                 DiskId='1'
-                                Source='$(var.CargoTargetBinDir)\create-user.exe'
-                                KeyPath='yes'/>
-                        </Component>
-                        <Component Id='binary1' Guid='*'>
-                            <File
-                                Id='exe1'
-                                Name='rust-base-server.exe'
-                                DiskId='1'
-                                Source='$(var.CargoTargetBinDir)\rust-base-server.exe'
+                                Source='$(var.CargoTargetBinDir)\rocket-backlog.exe'
                                 KeyPath='yes'/>
                         </Component>
                     </Directory>
@@ -158,7 +150,6 @@
             <!--<ComponentRef Id='License'/>-->
 
             <ComponentRef Id='binary0'/>
-            <ComponentRef Id='binary1'/>
 
             <Feature
                 Id='Environment'
@@ -182,7 +173,7 @@
         <!--<Icon Id='ProductICO' SourceFile='wix\Product.ico'/>-->
         <!--<Property Id='ARPPRODUCTICON' Value='ProductICO' />-->
 
-        <Property Id='ARPHELPLINK' Value='https://github.com/javidahmed64592/rust-base-server'/>
+        <Property Id='ARPHELPLINK' Value='https://github.com/javidahmed64592/rocket-backlog'/>
         
         <UI>
             <UIRef Id='WixUI_FeatureTree'/>

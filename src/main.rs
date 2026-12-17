@@ -1,12 +1,14 @@
 //! Starts the server.
 
-use rust_base_server::{build, db};
+use rocket_backlog::{Settings, build};
 
-/// Loads `.env`, checks that there is a user database, and starts the server.
+/// Loads `.env` and starts the server.
 #[rocket::launch]
 fn rocket() -> _ {
     dotenvy::dotenv().ok();
-    let figment = rocket::Config::figment();
-    db::ensure_users_db_exists(&figment);
-    build(figment)
+    let settings = Settings::from_env().unwrap_or_else(|message| {
+        eprintln!("{message}");
+        std::process::exit(1);
+    });
+    build(rocket::Config::figment(), settings)
 }

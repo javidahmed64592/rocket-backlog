@@ -1,16 +1,22 @@
 services:
-  rust-base-server:
+  rocket-backlog:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: rust-base-server
-    ports:
-      - "${ROCKET_PORT}:${ROCKET_PORT}"
+    container_name: rocket-backlog
     environment:
       ROCKET_ADDRESS: ${ROCKET_ADDRESS}
       ROCKET_PORT: ${ROCKET_PORT}
-      ROCKET_SECRET_KEY: ${ROCKET_SECRET_KEY}
       ROCKET_DATABASES: ${ROCKET_DATABASES}
+      BACKLOG_OWNER: ${BACKLOG_OWNER}
     volumes:
       - ./db:/app/db
+      - ${BACKUPS_DIRECTORY:-./backups}:/app/backups
+    # Never publish a port here. The server believes whoever says in X-User that they are the owner
+    networks:
+      - authnet
     restart: unless-stopped
+
+networks:
+  authnet:
+    external: true

@@ -1,0 +1,22 @@
+{
+  "name": "backlog_summary",
+  "description": "Get a short summary of the backlog of one project, of a group or of everything: what is in progress, what waits for the owner, what is ready to start, what nobody should start on yet, what was decided, and what was finished lately. Use this at the start of a session.",
+  "method": "GET",
+  "url": "http://rocket-backlog:8000/api/summary",
+  "params": [
+    {
+      "name": "project",
+      "type": "string",
+      "description": "A project's name",
+      "required": false
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "description": "A group's name, for all of its projects",
+      "required": false
+    }
+  ],
+  "read_only": true,
+  "enabled": true
+}
