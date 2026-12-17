@@ -22,6 +22,7 @@ A backlog for all of your projects in one place, on your own server. You use it 
   - [What Assistants Can't Do](#what-assistants-cant-do)
 - [Your Data](#your-data)
   - [Backups](#backups)
+  - [Moving to Another Server](#moving-to-another-server)
   - [Importing and Exporting](#importing-and-exporting)
 - [License](#license)
 
@@ -156,6 +157,13 @@ Everything is in one SQLite database in `db/`. It stays on your server, and noth
 ### Backups
 
 The server makes a backup every day. It keeps all of them for 30 days, and then the last one of each month. On the **Data** page you can go back to any of them. That makes a backup of the current state first, so you can undo it.
+
+### Moving to Another Server
+
+1. On the **Data** page of the old server, make a backup and download it.
+2. On the new one, add it with **Add from a file**, and go back to it.
+
+This keeps everything as it was, with the same issue numbers. A backup from an older version of the app works too. The YAML import gives issues new numbers instead, which change if an issue was deleted.
 
 ### Importing and Exporting
 

@@ -54,3 +54,40 @@ test("asks before going back to a backup", async () => {
   );
   expect(sent).toEqual([["backups/restore", { name }]]);
 });
+
+test("downloads a backup, and adds one from a file", async () => {
+  const user = userEvent.setup();
+  const name = "backlog-2026-12-17T093000Z.sqlite";
+  const backup = new File(["SQLite format 3"], "old.sqlite");
+  const { sent } = show(<Data />, {
+    answers: { backups: [{ name, size: 2048 }], "backups/upload": [] },
+  });
+  const download = await screen.findByRole("link", {
+    name: /Download the backup/,
+  });
+  expect(download).toHaveAttribute(
+    "href",
+    `/api/backups/download?name=${name}`
+  );
+  await user.upload(screen.getByLabelText("Backup to add"), backup);
+  expect(await screen.findByText(/Go back to it to use it/)).toBeVisible();
+  expect(sent).toEqual([
+    ["backups/upload", { file: backup, type: "application/octet-stream" }],
+  ]);
+});
+
+test("only offers backups to the owner", async () => {
+  const name = "backlog-2026-12-17T093000Z.sqlite";
+  show(<Data />, {
+    answers: { backups: [{ name, size: 2048 }] },
+    owner: false,
+  });
+  expect(await screen.findByText("2 KB")).toBeVisible();
+  expect(
+    screen.queryByRole("link", { name: /Download the backup/ })
+  ).toBeNull();
+  for (const label of ["Go back to this", "Make one now"]) {
+    expect(screen.queryByText(label)).toBeNull();
+  }
+  expect(screen.queryByLabelText("Backup to add")).toBeNull();
+});

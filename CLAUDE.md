@@ -17,7 +17,7 @@ This repository is public, and a backlog isn't. Never commit an export, an impor
 - `src/projects.rs`, `src/releases.rs` - Projects, groups and releases
 - `src/overview.rs` - The overview for the page, and the summary for assistants
 - `src/transfer.rs` - YAML import and export
-- `src/backups.rs` - Daily backups, and going back to one
+- `src/backups.rs` - Daily backups, downloading and adding them, and going back to one
 - `tests/server.rs` - Tests that send requests to the whole server
 - `mcp-tools/` - Tool definitions for pi-mcp-server
 - `frontend/` - The site (Vite, React, TypeScript and MUI), built into `static/`

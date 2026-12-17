@@ -1,15 +1,21 @@
 /** Sent to the window after every change, refused or not, so that everything on the page loads again. */
 export const CHANGED = "backlog-changed";
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+/** What a POST request sends. */
+interface Content {
+  body: BodyInit;
+  type: string;
+}
+
+async function request<T>(path: string, content?: Content): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method: content === undefined ? "GET" : "POST",
       redirect: "manual",
       headers:
-        body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+        content === undefined ? undefined : { "Content-Type": content.type },
+      body: content?.body,
     });
   } catch {
     throw new Error("Couldn't reach the server");
@@ -39,9 +45,17 @@ export const get = <T>(path: string) => request<T>(path);
  *
  * A refused change loads the page again too, because that's often about something that changed in the meantime.
  */
-export async function post<T>(path: string, body: object = {}): Promise<T> {
+export const post = <T>(path: string, body: object = {}) =>
+  change<T>(path, { body: JSON.stringify(body), type: "application/json" });
+
+/** Sends a file through the API, such as a backup. Throws like {@link post}. */
+export const upload = <T>(path: string, file: Blob) =>
+  change<T>(path, { body: file, type: "application/octet-stream" });
+
+/** Sends a change, and then tells the page about it. */
+async function change<T>(path: string, content: Content): Promise<T> {
   try {
-    return await request<T>(path, body);
+    return await request<T>(path, content);
   } finally {
     window.dispatchEvent(new Event(CHANGED));
   }

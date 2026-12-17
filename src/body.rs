@@ -9,7 +9,7 @@ use serde::{Deserialize, Deserializer};
 use crate::error::{ApiError, remember};
 
 /// The largest request. Imports are the only ones that come near it.
-const MAX_MEBIBYTES: u32 = 16;
+pub const MAX_MEBIBYTES: u32 = 16;
 
 /// The JSON body of a request.
 ///

@@ -1053,6 +1053,97 @@ async fn backups_can_be_restored() {
     }
 }
 
+/// A backup downloaded from one server can be added to another and gone back to there, with the
+/// same issue numbers. Only the owner can do either, and only with a real backup.
+#[rocket::async_test]
+async fn backups_can_be_moved_to_another_server() {
+    let old = TestServer::start().await;
+    old.issue("Gone", json!({})).await;
+    let id = old.issue("Moved", json!({"labels": "x"})).await;
+    old.ok("issues/delete", json!({"id": id - 1})).await;
+    rocket::tokio::time::sleep(std::time::Duration::from_millis(1100)).await;
+    let name = old.ok("backups/create", json!({})).await[0]["name"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let download = |user: &'static str, name: String| {
+        old.client
+            .get(format!("/api/backups/download?name={name}"))
+            .header(Header::new("X-User", user))
+            .dispatch()
+    };
+    let response = download(OWNER, name.clone()).await;
+    assert_eq!(response.status(), Status::Ok);
+    let disposition = response.headers().get_one("Content-Disposition").unwrap();
+    assert!(disposition.contains(&name), "{disposition}");
+    let file = response.into_bytes().await.unwrap();
+    assert!(file.starts_with(b"SQLite format 3"));
+    assert_eq!(download(ASSISTANT, name).await.status(), Status::Forbidden);
+    for name in ["../backlog.sqlite", "backlog.sqlite"] {
+        let status = download(OWNER, name.into()).await.status();
+        assert_eq!(status, Status::NotFound, "{name}");
+    }
+
+    let new = TestServer::empty().await;
+    let upload = |user: &'static str, content_type: ContentType, body: Vec<u8>| {
+        new.client
+            .post("/api/backups/upload")
+            .header(Header::new("X-User", user))
+            .header(content_type)
+            .body(body)
+            .dispatch()
+    };
+    let refused = [
+        (
+            ASSISTANT,
+            ContentType::Binary,
+            file.clone(),
+            Status::Forbidden,
+        ),
+        (
+            OWNER,
+            ContentType::JSON,
+            file.clone(),
+            Status::UnsupportedMediaType,
+        ),
+        (
+            OWNER,
+            ContentType::Binary,
+            b"not a database".to_vec(),
+            Status::BadRequest,
+        ),
+        (OWNER, ContentType::Binary, Vec::new(), Status::BadRequest),
+        (
+            OWNER,
+            ContentType::Binary,
+            vec![0; 17 << 20],
+            Status::PayloadTooLarge,
+        ),
+    ];
+    for (user, content_type, body, expected) in refused {
+        let response = upload(user, content_type, body).await;
+        assert_eq!(response.status(), expected);
+    }
+    let folder = new.folder.path().join("backups");
+    let left: Vec<_> = std::fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.ends_with(".tmp"))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+
+    let response = upload(OWNER, ContentType::Binary, file).await;
+    assert_eq!(response.status(), Status::Ok);
+    let backups: Value = response.into_json().await.unwrap();
+    let uploaded = backups[0]["name"].clone();
+    new.ok("backups/restore", json!({"name": uploaded})).await;
+    let issue = new.get(&format!("issue?id={id}")).await;
+    assert_eq!(issue["title"], "Moved");
+    assert_eq!(issue["labels"], json!(["x"]));
+    assert_eq!(new.get("issues").await["total"], 1);
+}
+
 /// The server makes a backup when it starts.
 #[rocket::async_test]
 async fn a_backup_is_made_by_itself() {
