@@ -1,0 +1,15 @@
+# Local development and CI only, do not use this on a deployed host.
+# Publishes the port on this machine's loopback address, where everyone is the owner, and replaces the shared `authnet`
+# network with a private one:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+services:
+  rocket-backlog:
+    environment:
+      BACKLOG_OWNER: ${BACKLOG_OWNER:-me}
+      BACKLOG_LOCAL_USER: ${BACKLOG_OWNER:-me}
+    ports:
+      - "127.0.0.1:${ROCKET_PORT}:${ROCKET_PORT}"
+
+networks:
+  authnet:
+    external: false

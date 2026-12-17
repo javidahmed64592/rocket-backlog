@@ -1,0 +1,34 @@
+{
+  "name": "backlog_create_release",
+  "description": "Put everything that is finished in a project into a new version of it. Only do this when the version has really been released, or is ready for the owner to publish.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/releases/create",
+  "params": [
+    {
+      "name": "project",
+      "type": "string",
+      "description": "The project's name",
+      "required": true
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "description": "The new version, such as 1.2.0",
+      "required": true
+    },
+    {
+      "name": "published",
+      "type": "boolean",
+      "description": "Whether people can get it already. false if not given",
+      "required": false
+    },
+    {
+      "name": "date",
+      "type": "string",
+      "description": "When, such as 2026-12-17. Today if not given",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

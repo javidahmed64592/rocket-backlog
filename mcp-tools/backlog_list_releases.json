@@ -1,0 +1,16 @@
+{
+  "name": "backlog_list_releases",
+  "description": "List what is finished but not released yet, and what is in each release, for one project or for all of them.",
+  "method": "GET",
+  "url": "http://rocket-backlog:8000/api/releases",
+  "params": [
+    {
+      "name": "project",
+      "type": "string",
+      "description": "A project's name",
+      "required": false
+    }
+  ],
+  "read_only": true,
+  "enabled": true
+}

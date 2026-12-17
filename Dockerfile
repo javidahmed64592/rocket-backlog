@@ -26,8 +26,7 @@ RUN apt-get update && apt-get install -y ca-certificates curl && rm -rf /var/lib
 
 WORKDIR /app
 
-COPY --from=backend-builder /app/target/release/rust-base-server ./
-COPY --from=backend-builder /app/target/release/create-user ./
+COPY --from=backend-builder /app/target/release/rocket-backlog ./
 COPY --from=frontend-builder /static ./static
 
 EXPOSE ${ROCKET_PORT}
@@ -35,4 +34,4 @@ EXPOSE ${ROCKET_PORT}
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:${ROCKET_PORT}/api/health || exit 1
 
-CMD ["./rust-base-server"]
+CMD ["./rocket-backlog"]

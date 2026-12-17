@@ -1,0 +1,34 @@
+{
+  "name": "backlog_decide",
+  "description": "Write down a decision on an issue, so that nobody has to ask again. Only for what the owner has really decided.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/issues/decide",
+  "params": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "The issue's number, such as 12 for #12",
+      "required": true
+    },
+    {
+      "name": "decision",
+      "type": "string",
+      "description": "What was decided",
+      "required": true
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "description": "Why",
+      "required": false
+    },
+    {
+      "name": "date",
+      "type": "string",
+      "description": "When, such as 2026-12-17. Today if not given",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

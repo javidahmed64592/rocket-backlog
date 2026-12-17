@@ -1,0 +1,46 @@
+{
+  "name": "backlog_create_project",
+  "description": "Add a project to the backlog.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/projects/create",
+  "params": [
+    {
+      "name": "name",
+      "type": "string",
+      "description": "The project's name",
+      "required": true
+    },
+    {
+      "name": "group",
+      "type": "string",
+      "description": "The name of its group, which must exist",
+      "required": false
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "What the project is",
+      "required": false
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "description": "The current version",
+      "required": false
+    },
+    {
+      "name": "published",
+      "type": "boolean",
+      "description": "Whether that version is published",
+      "required": false
+    },
+    {
+      "name": "next",
+      "type": "string",
+      "description": "What comes next, in a few words",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

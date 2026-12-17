@@ -1,0 +1,82 @@
+{
+  "name": "backlog_create_issue",
+  "description": "Add an issue to the backlog. Your own ideas start with the status \"idea\", and only the owner can approve them. When the owner or a player asked for it, say so in asked_by.",
+  "method": "POST",
+  "url": "http://rocket-backlog:8000/api/issues/create",
+  "params": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "What it is about, in one line",
+      "required": true
+    },
+    {
+      "name": "projects",
+      "type": "string",
+      "description": "The names of the projects that need the change, with commas. Usually one",
+      "required": true
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "What is wanted and why, with what someone needs to know to start on it",
+      "required": false
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "description": "idea, feature, bug, chore or investigation",
+      "required": false
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "idea, ready to start, in progress, waiting for my review, waiting for me to test, done, released or dropped. \"Me\" is the owner. \"idea\" if not given",
+      "required": false
+    },
+    {
+      "name": "priority",
+      "type": "string",
+      "description": "high, normal or low",
+      "required": false
+    },
+    {
+      "name": "asked_by",
+      "type": "string",
+      "description": "Who asked for it: me (the owner), player or assistant. \"assistant\" if not given",
+      "required": false
+    },
+    {
+      "name": "waits_for",
+      "type": "string",
+      "description": "What has to happen before anyone can start, such as \"the owner's go-ahead\". Empty means nothing",
+      "required": false
+    },
+    {
+      "name": "waits_on",
+      "type": "string",
+      "description": "Who that is up to: me (the owner), assistant, player or outside. Guessed from waits_for if not given",
+      "required": false
+    },
+    {
+      "name": "part_of",
+      "type": "integer",
+      "description": "The number of a bigger issue that this is a part of. 0 means none",
+      "required": false
+    },
+    {
+      "name": "depends_on",
+      "type": "string",
+      "description": "Numbers of the issues that have to be finished first, with commas, such as \"12, 15\"",
+      "required": false
+    },
+    {
+      "name": "labels",
+      "type": "string",
+      "description": "Labels, with commas",
+      "required": false
+    }
+  ],
+  "read_only": false,
+  "enabled": true
+}

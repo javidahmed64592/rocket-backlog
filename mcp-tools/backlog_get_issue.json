@@ -1,0 +1,16 @@
+{
+  "name": "backlog_get_issue",
+  "description": "Get everything about one issue: description, decisions, links, comments, history, and the issues it is connected to. Read it before you start working on the issue.",
+  "method": "GET",
+  "url": "http://rocket-backlog:8000/api/issue",
+  "params": [
+    {
+      "name": "id",
+      "type": "integer",
+      "description": "The issue's number, such as 12 for #12",
+      "required": true
+    }
+  ],
+  "read_only": true,
+  "enabled": true
+}
