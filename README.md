@@ -92,10 +92,11 @@ Then follow its [guide to adding a protected site](https://github.com/javidahmed
 | --- | --- | --- |
 | `backlog` | `rocket-backlog` | `ROCKET_PORT` in `.env`, `8000` in the example |
 
-Add two lines to the guide's example:
+Change three lines in the guide's example:
 
-- **In the `location` block, `proxy_set_header X-User $auth_user;`.** It says who is logged in, and replaces the header if the browser sends one. Without it, anyone who is logged in can say that they are you.
-- In the `server` block, `client_max_body_size 16m;`, as imports can be larger than nginx allows by default. It can't go in the `location` block, as the login check would still have the default limit.
+- **In the `location` block, add `proxy_set_header X-User $auth_user;`.** It says who is logged in, and replaces the header if the browser sends one. Without it, anyone who is logged in can say that they are you.
+- In the `server` block, add `client_max_body_size 16m;`, as imports can be larger than nginx allows by default. It can't go in the `location` block, as the login check would still have the default limit.
+- In the `location` block, leave out `proxy_intercept_errors on;`. With it, nginx replaces the app's 404 answers with its own error page, so the site only says "The server answered with HTTP 404" instead of what wasn't found.
 
 ## Connecting Assistants
 
