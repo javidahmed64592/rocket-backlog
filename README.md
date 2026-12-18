@@ -16,8 +16,8 @@ A backlog for all of your projects in one place, on your own server. You use it 
 - [Trying It Out](#trying-it-out)
 - [Running It on a Server](#running-it-on-a-server)
   - [Settings](#settings)
-  - [The Site](#the-site)
   - [Managing the Container](#managing-the-container)
+- [Running Behind rocket-auth-server](#running-behind-rocket-auth-server)
 - [Connecting Assistants](#connecting-assistants)
   - [What Assistants Can't Do](#what-assistants-cant-do)
 - [Your Data](#your-data)
@@ -69,49 +69,6 @@ cp .env.example .env
 | `BACKLOG_OWNER` | Your username. Everyone else counts as an assistant |
 | `BACKUPS_DIRECTORY` | Where the daily backups go. Another disk than the database's is best |
 
-### The Site
-
-Start rocket-auth-server first, which creates the network. Then add this to it as `nginx/templates/backlog-site.conf.template`:
-
-```nginx
-server {
-    listen 80;
-    server_name backlog${AUTH_COOKIE_DOMAIN};
-    return 301 https://$host$request_uri;
-}
-
-server {
-    listen 443 ssl;
-    server_name backlog${AUTH_COOKIE_DOMAIN};
-    include /etc/nginx/snippets/ssl.conf;
-    include /etc/nginx/snippets/auth.conf;
-
-    set $upstream_backlog rocket-backlog:8000;
-
-    # Imports can be larger than nginx allows by default. This can't go into the location below, as
-    # the login check would still have the default limit
-    client_max_body_size 16m;
-
-    location / {
-        auth_request /internal/auth-verify;
-        auth_request_set $auth_user $upstream_http_x_user;
-        error_page 401 = /internal/login-redirect;
-        add_header Cache-Control "no-store" always;
-
-        proxy_pass http://$upstream_backlog;
-        proxy_set_header Host $host;
-        # Says who is logged in, and replaces the header if the browser sends one
-        proxy_set_header X-User $auth_user;
-    }
-}
-```
-
-Add a DNS record for the new hostname, start the app, and recreate nginx from rocket-auth-server's folder:
-
-```sh
-docker compose up -d --force-recreate nginx
-```
-
 ### Managing the Container
 
 ```sh
@@ -124,6 +81,21 @@ docker compose down
 # View the logs
 docker compose logs -f rocket-backlog
 ```
+
+## Running Behind rocket-auth-server
+
+[rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on the home network. The container publishes no ports, and joins the `authnet` Docker network, which rocket-auth-server creates, so start that one first.
+
+Then follow its [guide to adding a protected site](https://github.com/javidahmed64592/rocket-auth-server#adding-a-new-protected-site), with:
+
+| Subdomain | Container | Port |
+| --- | --- | --- |
+| `backlog` | `rocket-backlog` | `ROCKET_PORT` in `.env`, `8000` in the example |
+
+Add two lines to the guide's example:
+
+- **In the `location` block, `proxy_set_header X-User $auth_user;`.** It says who is logged in, and replaces the header if the browser sends one. Without it, anyone who is logged in can say that they are you.
+- In the `server` block, `client_max_body_size 16m;`, as imports can be larger than nginx allows by default. It can't go in the `location` block, as the login check would still have the default limit.
 
 ## Connecting Assistants
 
