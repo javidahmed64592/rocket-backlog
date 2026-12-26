@@ -1125,11 +1125,12 @@ async fn backups_can_be_moved_to_another_server() {
         let response = upload(user, content_type, body).await;
         assert_eq!(response.status(), expected);
     }
+    // Only the uploads' files, as the server may still be writing its first daily backup
     let folder = new.folder.path().join("backups");
     let left: Vec<_> = std::fs::read_dir(&folder)
         .unwrap()
         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .filter(|name| name.ends_with(".tmp"))
+        .filter(|name| name.starts_with("uploading-"))
         .collect();
     assert!(left.is_empty(), "{left:?}");
 
