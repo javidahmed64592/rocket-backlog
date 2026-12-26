@@ -10,28 +10,19 @@ on:
 jobs:
   build-docker:
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.dev.yml
 
     steps:
       - uses: actions/checkout@v6
+      - uses: javidahmed64592/actions-template-rust/actions/docker/start-services@main
+      - uses: javidahmed64592/actions-template-rust/actions/docker/check-server@main
 
-      - name: Create configuration
-        run: |
-          cp .env.example .env
-          echo "COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml" >> $GITHUB_ENV
+      - name: Check that the database works
+        run: curl --fail --silent --show-error http://localhost:8000/api/overview | grep '"next":\[\]'
 
-      - name: Build and start
-        run: docker compose up --build --detach --wait --wait-timeout 60
-
-      - name: Check server
-        run: |
-          curl --fail --silent --show-error http://localhost:8000/api/health
-          curl --fail --silent --show-error http://localhost:8000/ | grep '<div id="root">'
-          curl --fail --silent --show-error http://localhost:8000/api/overview | grep '"next":\[\]'
-
-      - name: Show logs
+      - uses: javidahmed64592/actions-template-rust/actions/docker/show-logs@main
         if: always()
-        run: docker compose logs
 
-      - name: Stop
+      - uses: javidahmed64592/actions-template-rust/actions/docker/stop-services@main
         if: always()
-        run: docker compose down
