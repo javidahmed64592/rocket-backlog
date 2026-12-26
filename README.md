@@ -1,5 +1,6 @@
 [![Rust](https://img.shields.io/badge/Rust-1.95.0-blue?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![CI](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-backlog/ci.yml?branch=main&style=flat-square&label=CI&logo=github)](https://github.com/javidahmed64592/rocket-backlog/actions/workflows/ci.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-backlog/build.yml?branch=main&style=flat-square&label=Build&logo=github)](https://github.com/javidahmed64592/rocket-backlog/actions/workflows/build.yml)
 [![Docs](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-backlog/docs.yml?branch=main&style=flat-square&label=Docs&logo=github)](https://github.com/javidahmed64592/rocket-backlog/actions/workflows/docs.yml)
 [![Docker](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-backlog/docker.yml?branch=main&style=flat-square&label=Docker&logo=github)](https://github.com/javidahmed64592/rocket-backlog/actions/workflows/docker.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)

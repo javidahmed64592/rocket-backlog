@@ -2,6 +2,7 @@
 
 A backlog for all of the owner's projects, used in the browser and by AI assistants through [pi-mcp-server](https://github.com/javidahmed64592/pi-mcp-server).
 Made from [rust-base-server](https://github.com/javidahmed64592/rust-base-server), without its login. Copy changes to shared files across by hand.
+The workflows use the shared actions in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust) at `@main`, so change what a job does there.
 
 This repository is public, and a backlog isn't. Never commit an export, an import file, a database, or real projects and issues in tests and examples.
 
@@ -32,6 +33,7 @@ This repository is public, and a backlog isn't. Never commit an export, an impor
 - **Replacing a whole text or list needs a `revision`,** so that two sessions can't undo each other's work.
 - **Never change an old migration.** Add one, and see the maintenance guide for what else a new table needs.
 - **Keep endpoints simple enough for pi-mcp-server's tools:** GET or POST, a fixed address and no nested values. Update `mcp-tools/` with them.
+- **The job names in `.github/workflows/` are required checks on GitHub,** and the same in every Rust repository. Renaming one blocks every pull request. The rulesets are in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust).
 - **`.github/workflows/release.yml` is generated.** Change `dist-workspace.toml` and run `dist generate` instead of editing it.
 
 ## Commands
